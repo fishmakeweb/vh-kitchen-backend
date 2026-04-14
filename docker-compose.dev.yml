@@ -1,0 +1,32 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nestjs-api
+    volumes:
+      - ./src:/usr/src/app/src
+      - /usr/src/app/node_modules
+    command: pnpm run start:dev
+    ports:
+      - '${APP_PORT}:${APP_PORT}'
+      - '9229:9229'
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=${MONGODB_URI}
+      - PORT=${APP_PORT}
+      - APP_NAME=${APP_NAME}
+      - APP_HOST=${APP_HOST}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - REDIS_HOST=redis
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - V98STORE_BASE_URL=${V98STORE_BASE_URL}
+      - V98STORE_API_KEY=${V98STORE_API_KEY}
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - monitoring
